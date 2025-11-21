@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+  clientExtensions = true
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// Renamed to PascalCase (User) and includes relation back to Salary/Post
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  posts     Post[]   // One-to-many relation to Post
+  salaries  Salary[] // One-to-many relation to Salary
+  
+  @@map("users") // Explicitly map to a common table name
+}
+
+// Renamed to PascalCase (Post) and simplified relation
+model Post {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String?
+  createdAt DateTime @default(now())
+  
+  // Foreign Key to User
+  userId    Int
+  
+  // Relation back to User model
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@map("posts") // Explicitly map to a common table name
+}
+
+// Renamed to PascalCase (Salary)
+model Salary {
+  id            Int      @id @default(autoincrement())
+  // Changed 'Number' to 'Decimal' for precision and type safety
+  salaryAmount  Decimal  @default(0.00) @db.Decimal(10, 2) 
+  experience    String
+  createdAt     DateTime @default(now())
+
+  // Foreign Key to User (was missing in your original draft)
+  userId        Int
+
+  // Relation back to User model
+  user          User     @relation(fields: [userId], references: [id]) 
+
+  @@index([userId])
+  @@map("salaries") // Explicitly map to a common table name
+}
